@@ -6,6 +6,8 @@ namespace OTP.Core
     {
         public Guid Id { get; set; }
 
+        public string SiteName { get; set; }
+
         public string Issuer { get; set; }
 
         public string AccountName { get; set; }
@@ -21,6 +23,7 @@ namespace OTP.Core
         public OtpAccount()
         {
             Id = Guid.NewGuid();
+            SiteName = string.Empty;
             Issuer = string.Empty;
             AccountName = string.Empty;
             Secret = string.Empty;

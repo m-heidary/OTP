@@ -69,6 +69,7 @@ namespace OTP.Core
 
             return new OtpAccount
             {
+                SiteName = string.IsNullOrWhiteSpace(issuer) ? accountName : issuer,
                 Issuer = issuer ?? string.Empty,
                 AccountName = accountName ?? string.Empty,
                 Secret = secret,

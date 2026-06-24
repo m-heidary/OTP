@@ -1,69 +1,195 @@
-﻿using OTP.Core;
+﻿using Otp.Core;
+using OTP.Core;
 using System;
-using System.Security.Principal;
+using System.Collections.Generic;
+using System.IO;
 
-namespace OTP.ConsoleApp
+namespace Otp.ConsoleApp
 {
     internal class Program
     {
+        private static OtpAccountStorage _storage;
+
         private static void Main(string[] args)
         {
-            Console.Title = "OTP Demo - .NET Framework 4.8";
+            Console.Title = "OTP Vault - .NET Framework 4.8";
 
-            Console.WriteLine("OTP Demo");
-            Console.WriteLine("--------");
-            Console.WriteLine();
+            string dataDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "OtpVault");
 
-            Console.WriteLine("1. Generate from Base32 secret");
-            Console.WriteLine("2. Generate from otpauth URI");
-            Console.WriteLine();
+            string filePath = Path.Combine(dataDirectory, "accounts.json");
 
-            Console.Write("Choose option: ");
-            string option = Console.ReadLine();
+            _storage = new OtpAccountStorage(filePath);
 
-            try
-            {
-                if (option == "2")
-                {
-                    RunOtpAuthUriMode();
-                }
-                else
-                {
-                    RunSecretMode();
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine();
-                Console.WriteLine("Error:");
-                Console.WriteLine(ex.Message);
-            }
-
-            Console.WriteLine();
-            Console.WriteLine("Press any key to exit...");
-            Console.ReadKey();
+            RunMenu();
         }
 
-        private static void RunSecretMode()
+        private static void RunMenu()
         {
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("OTP Vault");
+                Console.WriteLine("---------");
+                Console.WriteLine();
+                Console.WriteLine("1. Add account manually");
+                Console.WriteLine("2. Add account from otpauth URI");
+                Console.WriteLine("3. List accounts");
+                Console.WriteLine("4. Generate OTP");
+                Console.WriteLine("5. Delete account");
+                Console.WriteLine("0. Exit");
+                Console.WriteLine();
+
+                Console.Write("Choose option: ");
+                string option = Console.ReadLine();
+
+                try
+                {
+                    if (option == "1")
+                        AddAccountManually();
+                    else if (option == "2")
+                        AddAccountFromOtpAuthUri();
+                    else if (option == "3")
+                        ListAccounts();
+                    else if (option == "4")
+                        GenerateOtp();
+                    else if (option == "5")
+                        DeleteAccount();
+                    else if (option == "0")
+                        return;
+                    else
+                        Pause("Invalid option.");
+                }
+                catch (Exception ex)
+                {
+                    Pause("Error: " + ex.Message);
+                }
+            }
+        }
+
+        private static void AddAccountManually()
+        {
+            Console.Clear();
+            Console.WriteLine("Add account manually");
+            Console.WriteLine("--------------------");
             Console.WriteLine();
-            Console.Write("Enter Base32 secret: ");
+
+            Console.Write("Site name: ");
+            string siteName = Console.ReadLine();
+
+            Console.Write("Account name/email optional: ");
+            string accountName = Console.ReadLine();
+
+            Console.Write("Base32 secret: ");
             string secret = Console.ReadLine();
 
-            string code = TotpGenerator.GenerateTotp(secret);
+            if (string.IsNullOrWhiteSpace(siteName))
+                throw new InvalidOperationException("Site name is required.");
 
-            Console.WriteLine();
-            Console.WriteLine("Current OTP: " + code);
-            Console.WriteLine("Remaining seconds: " + TotpGenerator.GetRemainingSeconds());
+            if (string.IsNullOrWhiteSpace(secret))
+                throw new InvalidOperationException("Secret is required.");
+
+            // Validate secret by generating a code once.
+            TotpGenerator.GenerateTotp(secret);
+
+            OtpAccount account = new OtpAccount
+            {
+                SiteName = siteName.Trim(),
+                Issuer = siteName.Trim(),
+                AccountName = accountName ?? string.Empty,
+                Secret = secret.Trim(),
+                Algorithm = "SHA1",
+                Digits = 6,
+                Period = 30
+            };
+
+            _storage.Add(account);
+
+            Pause("Account saved.");
         }
 
-        private static void RunOtpAuthUriMode()
+        private static void AddAccountFromOtpAuthUri()
         {
+            Console.Clear();
+            Console.WriteLine("Add account from otpauth URI");
+            Console.WriteLine("----------------------------");
             Console.WriteLine();
+
             Console.WriteLine("Paste otpauth URI:");
             string uri = Console.ReadLine();
 
             OtpAccount account = OtpAuthUriParser.Parse(uri);
+
+            if (string.IsNullOrWhiteSpace(account.SiteName))
+            {
+                Console.Write("Site name: ");
+                account.SiteName = Console.ReadLine();
+            }
+
+            if (string.IsNullOrWhiteSpace(account.SiteName))
+                throw new InvalidOperationException("Site name is required.");
+
+            // Validate parsed secret.
+            TotpGenerator.GenerateTotp(
+                account.Secret,
+                account.Digits,
+                account.Period,
+                account.Algorithm);
+
+            _storage.Add(account);
+
+            Pause("Account saved.");
+        }
+
+        private static void ListAccounts()
+        {
+            Console.Clear();
+            Console.WriteLine("Saved accounts");
+            Console.WriteLine("--------------");
+            Console.WriteLine();
+
+            List<OtpAccount> accounts = _storage.Load();
+
+            if (accounts.Count == 0)
+            {
+                Pause("No accounts saved.");
+                return;
+            }
+
+            for (int i = 0; i < accounts.Count; i++)
+            {
+                OtpAccount account = accounts[i];
+
+                Console.WriteLine(
+                    "{0}. {1} {2}",
+                    i + 1,
+                    account.SiteName,
+                    string.IsNullOrWhiteSpace(account.AccountName)
+                        ? string.Empty
+                        : "(" + account.AccountName + ")");
+            }
+
+            Pause(null);
+        }
+
+        private static void GenerateOtp()
+        {
+            OtpAccount account = SelectAccount();
+
+            if (account == null)
+                return;
+
+            Console.Clear();
+            Console.WriteLine("Generate OTP");
+            Console.WriteLine("------------");
+            Console.WriteLine();
+            Console.WriteLine("Site: " + account.SiteName);
+
+            if (!string.IsNullOrWhiteSpace(account.AccountName))
+                Console.WriteLine("Account: " + account.AccountName);
+
+            Console.WriteLine();
 
             string code = TotpGenerator.GenerateTotp(
                 account.Secret,
@@ -71,15 +197,96 @@ namespace OTP.ConsoleApp
                 account.Period,
                 account.Algorithm);
 
-            Console.WriteLine();
-            Console.WriteLine("Issuer: " + account.Issuer);
-            Console.WriteLine("Account: " + account.AccountName);
-            Console.WriteLine("Algorithm: " + account.Algorithm);
-            Console.WriteLine("Digits: " + account.Digits);
-            Console.WriteLine("Period: " + account.Period);
-            Console.WriteLine();
             Console.WriteLine("Current OTP: " + code);
             Console.WriteLine("Remaining seconds: " + TotpGenerator.GetRemainingSeconds(account.Period));
+
+            Pause(null);
+        }
+
+        private static void DeleteAccount()
+        {
+            OtpAccount account = SelectAccount();
+
+            if (account == null)
+                return;
+
+            Console.WriteLine();
+            Console.Write("Delete '" + account.SiteName + "'? y/n: ");
+            string answer = Console.ReadLine();
+
+            if (!string.Equals(answer, "y", StringComparison.OrdinalIgnoreCase))
+            {
+                Pause("Delete cancelled.");
+                return;
+            }
+
+            _storage.Delete(account.Id);
+
+            Pause("Account deleted.");
+        }
+
+        private static OtpAccount SelectAccount()
+        {
+            Console.Clear();
+            Console.WriteLine("Select account");
+            Console.WriteLine("--------------");
+            Console.WriteLine();
+
+            List<OtpAccount> accounts = _storage.Load();
+
+            if (accounts.Count == 0)
+            {
+                Pause("No accounts saved.");
+                return null;
+            }
+
+            for (int i = 0; i < accounts.Count; i++)
+            {
+                OtpAccount account = accounts[i];
+
+                Console.WriteLine(
+                    "{0}. {1} {2}",
+                    i + 1,
+                    account.SiteName,
+                    string.IsNullOrWhiteSpace(account.AccountName)
+                        ? string.Empty
+                        : "(" + account.AccountName + ")");
+            }
+
+            Console.WriteLine();
+            Console.Write("Choose account number: ");
+            string input = Console.ReadLine();
+
+            int selectedIndex;
+
+            if (!int.TryParse(input, out selectedIndex))
+            {
+                Pause("Invalid number.");
+                return null;
+            }
+
+            selectedIndex--;
+
+            if (selectedIndex < 0 || selectedIndex >= accounts.Count)
+            {
+                Pause("Account not found.");
+                return null;
+            }
+
+            return accounts[selectedIndex];
+        }
+
+        private static void Pause(string message)
+        {
+            if (!string.IsNullOrWhiteSpace(message))
+            {
+                Console.WriteLine();
+                Console.WriteLine(message);
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("Press any key to continue...");
+            Console.ReadKey();
         }
     }
 }
