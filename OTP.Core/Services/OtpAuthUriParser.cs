@@ -1,22 +1,22 @@
-﻿using OTP.Core;
+﻿using OTP.Core.Models;
 using System;
 using System.Collections.Generic;
 
 namespace OTP.Core
 {
-    public static class OtpAuthUriParser
+    public static class OTPAuthUriParser
     {
-        public static OtpAccount Parse(string uriText)
+        public static OTPAccount Parse(string uriText)
         {
             if (string.IsNullOrWhiteSpace(uriText))
                 throw new ArgumentException("URI cannot be empty.", "uriText");
 
             Uri uri = new Uri(uriText);
 
-            if (!string.Equals(uri.Scheme, "otpauth", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(uri.Scheme, "OTPauth", StringComparison.OrdinalIgnoreCase))
                 throw new FormatException("Invalid OTP URI scheme.");
 
-            if (!string.Equals(uri.Host, "totp", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(uri.Host, "tOTP", StringComparison.OrdinalIgnoreCase))
                 throw new NotSupportedException("Only TOTP is supported.");
 
             string label = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/'));
@@ -67,7 +67,7 @@ namespace OTP.Core
             if (period <= 0)
                 period = 30;
 
-            return new OtpAccount
+            return new OTPAccount
             {
                 SiteName = string.IsNullOrWhiteSpace(issuer) ? accountName : issuer,
                 Issuer = issuer ?? string.Empty,
