@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.Maui.Controls"
+             x:Class="OTP.Maui.Pages.QrScanPage"
+             Title="اسکن QR"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16">
+        <VerticalStackLayout Grid.Row="0" Spacing="6" Margin="0,0,0,12">
+            <Label Text="QR کد otpauth را اسکن کنید"
+                   Style="{StaticResource HeadlineLabel}"
+                   FontSize="22" />
+            <Label Text="دوربین را روی QR نمایش‌داده‌شده توسط سرویس بگیرید"
+                   Style="{StaticResource SubtitleLabel}" />
+        </VerticalStackLayout>
+
+        <Border Grid.Row="1"
+                Stroke="{StaticResource AccentPrimary}"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 16"
+                BackgroundColor="{StaticResource Surface}">
+            <zxing:CameraBarcodeReaderView x:Name="Scanner"
+                                           BarcodesDetected="OnBarcodesDetected"
+                                           IsDetecting="True"
+                                           IsTorchOn="False"
+                                           HorizontalOptions="Fill"
+                                           VerticalOptions="Fill" />
+        </Border>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="12" Margin="0,16,0,0">
+            <Label x:Name="StatusLabel"
+                   TextColor="{StaticResource TextMuted}"
+                   HorizontalTextAlignment="Center"
+                   FontSize="14" />
+            <Button Text="انصراف"
+                    Clicked="OnCancelClicked"
+                    Style="{StaticResource SecondaryButton}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

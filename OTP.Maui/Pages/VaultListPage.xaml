@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OTP.Maui.ViewModels"
+             x:Class="OTP.Maui.Pages.VaultListPage"
+             x:DataType="vm:VaultListViewModel"
+             Title="OTP Vault"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="20">
+            <Border BackgroundColor="{StaticResource AccentSoft}"
+                    Stroke="{StaticResource AccentPrimary}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="24,28">
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Label Text="🛡️"
+                           FontSize="44"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="OTP Vault"
+                           FontSize="30"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="مدیریت امن کدهای تأیید دو مرحله‌ای"
+                           FontSize="14"
+                           TextColor="{StaticResource TextMuted}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="والت‌های موجود"
+                           Style="{StaticResource SectionTitleLabel}" />
+
+                    <CollectionView x:Name="VaultsView"
+                                    ItemsSource="{Binding Vaults}"
+                                    SelectionMode="Single"
+                                    SelectionChanged="OnVaultSelected">
+                        <CollectionView.EmptyView>
+                            <Label Text="هنوز والتی ساخته نشده — یک والت جدید بسازید"
+                                   HorizontalOptions="Center"
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="{StaticResource TextMuted}"
+                                   Margin="0,8" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Style="{StaticResource ListItemBorder}"
+                                        Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Padding="4" ColumnSpacing="12">
+                                        <Border WidthRequest="36"
+                                                HeightRequest="36"
+                                                StrokeShape="RoundRectangle 18"
+                                                BackgroundColor="{StaticResource AccentSoft}"
+                                                VerticalOptions="Center">
+                                            <Label Text="🔒"
+                                                   FontSize="16"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Grid.Column="1"
+                                               Text="{Binding .}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource TextPrimary}"
+                                               VerticalOptions="Center" />
+                                        <Label Grid.Column="2"
+                                               Text="‹"
+                                               FontSize="24"
+                                               TextColor="{StaticResource AccentPrimary}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="ساخت والت جدید"
+                           Style="{StaticResource SectionTitleLabel}" />
+                    <Entry Placeholder="نام والت (مثلاً Personal)"
+                           Text="{Binding NewVaultName}"
+                           ReturnCommand="{Binding CreateVaultCommand}"
+                           Style="{StaticResource DarkEntry}" />
+                    <Button Text="ایجاد والت"
+                            Command="{Binding CreateVaultCommand}"
+                            Style="{StaticResource PrimaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

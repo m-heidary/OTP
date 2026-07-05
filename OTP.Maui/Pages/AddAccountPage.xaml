@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OTP.Maui.ViewModels"
+             x:Class="OTP.Maui.Pages.AddAccountPage"
+             x:DataType="vm:AddAccountViewModel"
+             Title="افزودن حساب"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="20">
+            <Label Text="افزودن حساب OTP" Style="{StaticResource HeadlineLabel}" />
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="اسکن QR" Style="{StaticResource SectionTitleLabel}" />
+                    <Button Text="📷  اسکن QR کد"
+                            Command="{Binding ScanQrCommand}"
+                            Style="{StaticResource PrimaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="لینک otpauth" Style="{StaticResource SectionTitleLabel}" />
+                    <Editor Text="{Binding OtpAuthUri}"
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="80"
+                            BackgroundColor="{StaticResource SurfaceElevated}"
+                            TextColor="{StaticResource TextPrimary}" />
+                    <Button Text="خواندن لینک"
+                            Command="{Binding ParseUriCommand}"
+                            Style="{StaticResource SecondaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="اطلاعات دستی" Style="{StaticResource SectionTitleLabel}" />
+                    <Entry Placeholder="نام سرویس (Issuer)" Text="{Binding Issuer}" Style="{StaticResource DarkEntry}" />
+                    <Entry Placeholder="ایمیل / نام کاربری" Text="{Binding AccountName}" Style="{StaticResource DarkEntry}" />
+                    <Entry Placeholder="Secret Key" Text="{Binding Secret}" IsPassword="True" Style="{StaticResource DarkEntry}" />
+
+                    <Label Text="الگوریتم" TextColor="{StaticResource TextMuted}" />
+                    <Picker ItemsSource="{Binding Algorithms}" SelectedItem="{Binding SelectedAlgorithm}"
+                            TextColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource SurfaceElevated}" />
+
+                    <Label Text="تعداد رقم" TextColor="{StaticResource TextMuted}" />
+                    <Picker ItemsSource="{Binding DigitOptions}" SelectedItem="{Binding SelectedDigits}"
+                            TextColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource SurfaceElevated}" />
+
+                    <Entry Placeholder="دوره (ثانیه)" Text="{Binding PeriodText}" Keyboard="Numeric" Style="{StaticResource DarkEntry}" />
+
+                    <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Danger}" FontSize="14" />
+
+                    <Button Text="ذخیره" Command="{Binding SaveCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                            Style="{StaticResource PrimaryButton}" />
+                    <Button Text="انصراف" Command="{Binding CancelCommand}" Style="{StaticResource SecondaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

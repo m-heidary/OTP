@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OTP.Maui.ViewModels"
+             x:Class="OTP.Maui.Pages.UnlockPage"
+             x:DataType="vm:UnlockViewModel"
+             Title="باز کردن قفل"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="20">
+            <VerticalStackLayout Spacing="6" HorizontalOptions="Center" Margin="0,8,0,16">
+                <Label Text="🔓" FontSize="40" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding VaultTitle}" Style="{StaticResource HeadlineLabel}" HorizontalTextAlignment="Center" />
+                <Label Text="رمز اصلی والت را وارد کنید" Style="{StaticResource SubtitleLabel}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource CardBorder}"
+                    IsVisible="{Binding IsBiometricEnabled}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="ورود سریع" Style="{StaticResource SectionTitleLabel}" />
+                    <Button Text="👆  اثر انگشت / Windows Hello"
+                            Command="{Binding BiometricUnlockCommand}"
+                            Style="{StaticResource PrimaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="14">
+                    <Entry Placeholder="رمز عبور"
+                           Text="{Binding Password}"
+                           IsPassword="True"
+                           ReturnCommand="{Binding UnlockCommand}"
+                           Style="{StaticResource DarkEntry}" />
+
+                    <HorizontalStackLayout Spacing="8"
+                                           IsVisible="{Binding IsBiometricAvailable}">
+                        <CheckBox IsChecked="{Binding EnableBiometricOnSuccess}" Color="{StaticResource AccentPrimary}" />
+                        <Label Text="فعال‌سازی اثر انگشت برای دفعات بعد"
+                               TextColor="{StaticResource TextMuted}"
+                               VerticalOptions="Center"
+                               FontSize="14" />
+                    </HorizontalStackLayout>
+
+                    <Label Text="{Binding StatusMessage}"
+                           TextColor="{StaticResource Danger}"
+                           FontSize="14"
+                           IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}" />
+
+                    <Button Text="باز کردن" Command="{Binding UnlockCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Text="بازگشت" Command="{Binding GoBackCommand}" Style="{StaticResource SecondaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" IsVisible="{Binding ShowRecovery}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="بازیابی با کلید" Style="{StaticResource SectionTitleLabel}" />
+                    <Label Text="کلید ۱۶ رقمی که هنگام ساخت والت دریافت کردید"
+                           TextColor="{StaticResource TextMuted}" FontSize="13" />
+                    <Entry Placeholder="XXXX-XXXX-XXXX-XXXX"
+                           Text="{Binding RecoveryKey}"
+                           ReturnCommand="{Binding UnlockWithRecoveryCommand}"
+                           Style="{StaticResource DarkEntry}" />
+                    <Button Text="بازیابی" Command="{Binding UnlockWithRecoveryCommand}" Style="{StaticResource PrimaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

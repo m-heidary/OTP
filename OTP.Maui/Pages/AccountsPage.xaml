@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+
+             xmlns:vm="clr-namespace:OTP.Maui.ViewModels"
+
+             xmlns:models="clr-namespace:OTP.Maui.Models"
+
+             x:Class="OTP.Maui.Pages.AccountsPage"
+
+             x:Name="ThisPage"
+
+             x:DataType="vm:AccountsViewModel"
+
+             Title="کدهای OTP"
+
+             BackgroundColor="{StaticResource PageBackground}">
+
+
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="12" Margin="8,8,8,16">
+
+            <Grid ColumnDefinitions="*,Auto">
+
+                <VerticalStackLayout Spacing="4">
+
+                    <Label Text="{Binding VaultTitle}"
+
+                           Style="{StaticResource HeadlineLabel}" />
+
+                    <Label Text="کدها هر ۳۰ ثانیه به‌روز می‌شوند"
+
+                           Style="{StaticResource SubtitleLabel}" />
+
+                </VerticalStackLayout>
+
+                <Button Grid.Column="1"
+
+                        Text="قفل"
+
+                        Command="{Binding LockCommand}"
+
+                        Style="{StaticResource SecondaryButton}"
+
+                        Padding="16,8"
+
+                        VerticalOptions="Center" />
+
+            </Grid>
+
+
+
+            <SearchBar Placeholder="جستجو..."
+
+                       Text="{Binding SearchText}"
+
+                       BackgroundColor="{StaticResource SurfaceElevated}"
+
+                       TextColor="{StaticResource TextPrimary}"
+
+                       PlaceholderColor="{StaticResource TextMuted}" />
+
+
+
+            <Label Text="{Binding CopyMessage}"
+                   TextColor="{StaticResource Success}"
+                   FontSize="13"
+                   IsVisible="{Binding CopyMessage, Converter={StaticResource StringNotEmptyConverter}}" />
+
+            <Button Text="غیرفعال‌سازی اثر انگشت"
+                    Command="{Binding DisableBiometricCommand}"
+                    Style="{StaticResource SecondaryButton}"
+                    FontSize="13"
+                    Padding="12,8"
+                    IsVisible="{Binding IsBiometricEnabled}" />
+
+        </VerticalStackLayout>
+
+
+
+        <CollectionView Grid.Row="1"
+
+                        ItemsSource="{Binding Accounts}"
+
+                        SelectionMode="None">
+
+            <CollectionView.EmptyView>
+
+                <VerticalStackLayout Padding="32" Spacing="12" VerticalOptions="Center">
+
+                    <Label Text="🔐"
+
+                           FontSize="48"
+
+                           HorizontalTextAlignment="Center" />
+
+                    <Label Text="هنوز حسابی اضافه نشده"
+
+                           HorizontalTextAlignment="Center"
+
+                           TextColor="{StaticResource TextMuted}" />
+
+                    <Button Text="افزودن حساب"
+
+                            Command="{Binding AddAccountCommand}"
+
+                            Style="{StaticResource PrimaryButton}" />
+
+                </VerticalStackLayout>
+
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+
+                <DataTemplate x:DataType="models:OtpAccountItem">
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+
+                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="8">
+
+                            <Border Grid.RowSpan="3"
+
+                                    WidthRequest="48"
+
+                                    HeightRequest="48"
+
+                                    StrokeShape="RoundRectangle 24"
+
+                                    BackgroundColor="{StaticResource AccentSoft}"
+
+                                    VerticalOptions="Center">
+
+                                <Label Text="{Binding Initials}"
+
+                                       HorizontalOptions="Center"
+
+                                       VerticalOptions="Center"
+
+                                       FontAttributes="Bold"
+
+                                       TextColor="{StaticResource AccentPrimary}" />
+
+                            </Border>
+
+
+
+                            <Label Grid.Column="1"
+
+                                   Text="{Binding DisplayName}"
+
+                                   FontSize="17"
+
+                                   FontAttributes="Bold"
+
+                                   TextColor="{StaticResource TextPrimary}" />
+
+                            <Border Grid.Column="2"
+
+                                    BackgroundColor="{StaticResource SurfaceElevated}"
+
+                                    StrokeShape="RoundRectangle 12"
+
+                                    Padding="10,4"
+
+                                    VerticalOptions="Center">
+
+                                <Label Text="{Binding RemainingSeconds, StringFormat='{0}s'}"
+
+                                       TextColor="{Binding ProgressColor}"
+
+                                       FontAttributes="Bold"
+
+                                       FontSize="13" />
+
+                            </Border>
+
+
+
+                            <Label Grid.Row="1"
+
+                                   Grid.Column="1"
+
+                                   Grid.ColumnSpan="2"
+
+                                   Text="{Binding AccountName}"
+
+                                   TextColor="{StaticResource TextMuted}"
+
+                                   FontSize="13" />
+
+
+
+                            <Label Grid.Row="2"
+
+                                   Grid.Column="1"
+
+                                   Text="{Binding FormattedOtpCode}"
+
+                                   FontSize="32"
+
+                                   FontAttributes="Bold"
+
+                                   TextColor="{Binding ProgressColor}">
+
+                                <Label.GestureRecognizers>
+
+                                    <TapGestureRecognizer Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.CopyOtpCommand}"
+
+                                                          CommandParameter="{Binding .}" />
+
+                                </Label.GestureRecognizers>
+
+                            </Label>
+
+
+
+                            <HorizontalStackLayout Grid.Row="2"
+
+                                                   Grid.Column="2"
+
+                                                   Spacing="8"
+
+                                                   VerticalOptions="Center">
+
+                                <Button Text="کپی"
+
+                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.CopyOtpCommand}"
+
+                                        CommandParameter="{Binding .}"
+
+                                        Style="{StaticResource SecondaryButton}"
+
+                                        Padding="12,6"
+
+                                        FontSize="13" />
+
+                                <Button Text="حذف"
+
+                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.DeleteAccountCommand}"
+
+                                        CommandParameter="{Binding .}"
+
+                                        BackgroundColor="{StaticResource DangerSoft}"
+
+                                        TextColor="{StaticResource Danger}"
+
+                                        Padding="12,6"
+
+                                        FontSize="13"
+
+                                        CornerRadius="10" />
+
+                            </HorizontalStackLayout>
+
+
+
+                            <ProgressBar Grid.Row="3"
+
+                                         Grid.Column="0"
+
+                                         Grid.ColumnSpan="3"
+
+                                         Progress="{Binding Progress}"
+
+                                         ProgressColor="{Binding ProgressColor}"
+
+                                         BackgroundColor="{StaticResource SurfaceElevated}"
+
+                                         HeightRequest="4"
+
+                                         Margin="0,8,0,0" />
+
+                        </Grid>
+
+                    </Border>
+
+                </DataTemplate>
+
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+
+
+        <Button Grid.Row="2"
+
+                Text="＋  افزودن حساب جدید"
+
+                Command="{Binding AddAccountCommand}"
+
+                Style="{StaticResource PrimaryButton}"
+
+                Margin="8,16,8,8" />
+
+    </Grid>
+
+</ContentPage>
+

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="OTP.Maui.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:OTP.Maui.Pages"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="True"
+    Shell.BackgroundColor="{StaticResource Surface}"
+    Shell.ForegroundColor="{StaticResource TextPrimary}"
+    Shell.TitleColor="{StaticResource TextPrimary}"
+    Title="OTP Vault">
+
+    <ShellContent Route="VaultListPage"
+                  Title="Vault"
+                  ContentTemplate="{DataTemplate pages:VaultListPage}" />
+
+    <ShellContent Route="UnlockPage"
+                  Title="Unlock"
+                  ContentTemplate="{DataTemplate pages:UnlockPage}"
+                  IsVisible="False" />
+
+    <ShellContent Route="SetupPage"
+                  Title="Setup"
+                  ContentTemplate="{DataTemplate pages:SetupPage}"
+                  IsVisible="False" />
+
+    <ShellContent Route="AccountsPage"
+                  Title="Accounts"
+                  ContentTemplate="{DataTemplate pages:AccountsPage}"
+                  IsVisible="False" />
+
+</Shell>
